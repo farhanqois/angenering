@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farhan Qois | Data Engineer Portfolio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --cyber-teal: #00ffcc;
+            --cyber-red: #ff003c;
+            --cyber-yellow: #fdee06;
+            --bg-dark: #050505;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Scanline Effect */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 100;
+            background-size: 100% 3px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .cyber-border {
+            border: 1px solid var(--cyber-teal);
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.15);
+            clip-path: polygon(0 0, 95% 0, 100% 15%, 100% 100%, 5% 100%, 0 85%);
+        }
+
+        .glitch-text {
+            text-shadow: 2px 0 var(--cyber-red), -2px 0 var(--cyber-teal);
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 2px 0 var(--cyber-red), -2px 0 var(--cyber-teal); }
+            5% { text-shadow: -3px 0 var(--cyber-red), 3px 0 var(--cyber-teal); }
+            10% { text-shadow: 2px 0 var(--cyber-red), -2px 0 var(--cyber-teal); }
+            100% { text-shadow: 2px 0 var(--cyber-red), -2px 0 var(--cyber-teal); }
+        }
+
+        #hero-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-bar {
+            width: 250px;
+            height: 2px;
+            background: #1a1a1a;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--cyber-teal);
+            width: 0%;
+            box-shadow: 0 0 10px var(--cyber-teal);
+        }
+
+        .experience-card {
+            background: rgba(10, 10, 10, 0.8);
+            border-left: 2px solid var(--cyber-red);
+            padding: 24px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(5px);
+        }
+
+        .hud-bracket::before { content: "[ "; color: var(--cyber-teal); }
+        .hud-bracket::after { content: " ]"; color: var(--cyber-teal); }
+
+        .tech-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            padding: 2px 10px;
+            color: var(--cyber-teal);
+            background: rgba(0, 255, 204, 0.05);
+        }
+
+        section {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader" class="loading-screen">
+        <h2 class="text-xl font-bold tracking-[0.5em] uppercase glitch-text">System Initialization</h2>
+        <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="loading-text" class="mt-4 text-[10px] font-mono text-gray-500 uppercase tracking-widest">Awaiting Data Stream: 0%</p>
+    </div>
+
+    <!-- Background Canvas -->
+    <canvas id="hero-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-[110] p-8 flex justify-between items-center">
+        <div class="text-xl font-bold tracking-tighter">
+            <span class="text-[var(--cyber-teal)]">F</span>QOIS<span class="text-[var(--cyber-red)]">_</span>
+        </div>
+        <div class="hidden md:flex space-x-10 font-bold uppercase tracking-widest text-[10px]">
+            <a href="#about" class="hover:text-[var(--cyber-teal)] transition-colors">// Data_Profile</a>
+            <a href="#experience" class="hover:text-[var(--cyber-teal)] transition-colors">// Experience_Logs</a>
+            <a href="#skills" class="hover:text-[var(--cyber-teal)] transition-colors">// Tech_Arsenal</a>
+        </div>
+    </nav>
+
+    <!-- Hero Content -->
+    <main>
+        <section id="hero" class="h-[300vh] pointer-events-none">
+            <div class="sticky top-0 h-screen flex flex-col items-center justify-center text-center px-4">
+                <div class="pointer-events-auto">
+                    <h1 class="text-5xl md:text-8xl font-bold uppercase tracking-tighter glitch-text">Farhan Qois</h1>
+                    <p class="mt-4 text-sm md:text-lg font-mono text-[var(--cyber-teal)] uppercase tracking-[0.3em]">
+                        <span class="hud-bracket">Senior Data Engineer Architect</span>
+                    </p>
+                    <div class="mt-20 opacity-40">
+                        <p class="text-[10px] uppercase tracking-[0.8em] animate-pulse">Neural Scroll Sync Active</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="min-h-screen flex items-center bg-black/80 py-20">
+            <div class="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-16">
+                <div class="space-y-8">
+                    <h2 class="text-4xl font-bold uppercase tracking-tight text-[var(--cyber-teal)]">Subject_Profile</h2>
+                    <p class="font-mono text-gray-400 leading-relaxed border-l-2 border-[var(--cyber-teal)] pl-6">
+                        Spesialis dalam arsitektur data terdistribusi. Mengelola aliran informasi dari jutaan titik sensor ke pusat pengolahan neural. Mengutamakan integritas data dan latensi rendah dalam lingkungan produksi berskala petabyte.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 font-mono text-xs">
+                        <div class="p-4 border border-white/10">
+                            <p class="text-gray-500 uppercase mb-1">Status</p>
+                            <p class="text-[var(--cyber-teal)] font-bold">OPERATIONAL</p>
+                        </div>
+                        <div class="p-4 border border-white/10">
+                            <p class="text-gray-500 uppercase mb-1">Security_Clearance</p>
+                            <p class="text-[var(--cyber-red)] font-bold">LEVEL 5</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cyber-border p-10 bg-black/40 relative">
+                    <div class="absolute top-4 right-4 text-[var(--cyber-teal)] font-mono text-[10px]">VERIFIED_DOC_042</div>
+                    <h3 class="text-xl font-bold mb-8 uppercase tracking-widest text-[var(--cyber-yellow)]">Academic_Records</h3>
+                    <div class="space-y-8">
+                        <div>
+                            <p class="text-[var(--cyber-teal)] font-mono text-xs mb-1">2077 - 2081</p>
+                            <h4 class="font-bold text-lg uppercase">B.Sc Cybernetics & Data Fusion</h4>
+                            <p class="text-gray-500 font-mono text-xs">National Cyber Institute, Neo-Jakarta</p>
+                            <div class="mt-2 inline-block px-2 py-1 bg-[var(--cyber-red)]/10 text-[var(--cyber-red)] text-[10px] font-bold">GPA: 3.96/4.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section id="experience" class="min-h-screen bg-black/90 py-32">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="mb-16">
+                    <h2 class="text-4xl font-bold uppercase text-[var(--cyber-teal)]">Experience_Logs</h2>
+                    <p class="text-xs font-mono text-gray-600 mt-2 tracking-widest">DECRYPTING CAREER PATH...</p>
+                </div>
+
+                <div class="space-y-12">
+                    <div class="experience-card">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold">Principal Data Engineer</h3>
+                                <p class="text-[var(--cyber-teal)] font-bold uppercase text-sm tracking-widest">Arasaka Intelligence Systems</p>
+                            </div>
+                            <span class="font-mono text-[10px] text-gray-500">2082 - PRESENT</span>
+                        </div>
+                        <ul class="space-y-3 font-mono text-xs text-gray-400">
+                            <li>• Orchestrating real-time ETL for city-wide neural networks using Apache Flink.</li>
+                            <li>• Architected a 500TB/day data lakehouse on Snowflake and AWS.</li>
+                            <li>• Reduced pipeline latency by 45% through custom Rust-based data processors.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-card" style="border-left-color: var(--cyber-teal)">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold">Big Data Architect</h3>
+                                <p class="text-[var(--cyber-teal)] font-bold uppercase text-sm tracking-widest">Militech Logistics</p>
+                            </div>
+                            <span class="font-mono text-[10px] text-gray-500">2079 - 2082</span>
+                        </div>
+                        <p class="font-mono text-xs text-gray-400">
+                            Managed the migration of legacy mainframe data to a modern cloud-native architecture using Kubernetes and Terraform.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills" class="min-h-screen py-32 bg-black">
+            <div class="max-w-5xl mx-auto px-6 text-center">
+                <h2 class="text-4xl font-bold uppercase mb-20 tracking-tighter text-[var(--cyber-teal)]">Technical_Arsenal</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="p-8 border border-white/5 hover:border-[var(--cyber-teal)] transition-all group">
+                        <div class="h-1 w-12 bg-[var(--cyber-teal)] mb-6 mx-auto"></div>
+                        <h3 class="font-bold uppercase mb-6 tracking-widest">Engines</h3>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <span class="tech-tag">Spark</span>
+                            <span class="tech-tag">Kafka</span>
+                            <span class="tech-tag">Flink</span>
+                            <span class="tech-tag">Hadoop</span>
+                        </div>
+                    </div>
+                    <div class="p-8 border border-white/5 hover:border-[var(--cyber-red)] transition-all">
+                        <div class="h-1 w-12 bg-[var(--cyber-red)] mb-6 mx-auto"></div>
+                        <h3 class="font-bold uppercase mb-6 tracking-widest">Systems</h3>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Scala</span>
+                            <span class="tech-tag">Rust</span>
+                            <span class="tech-tag">SQL</span>
+                        </div>
+                    </div>
+                    <div class="p-8 border border-white/5 hover:border-[var(--cyber-yellow)] transition-all">
+                        <div class="h-1 w-12 bg-[var(--cyber-yellow)] mb-6 mx-auto"></div>
+                        <h3 class="font-bold uppercase mb-6 tracking-widest">Cloud_Ops</h3>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <span class="tech-tag">AWS</span>
+                            <span class="tech-tag">Docker</span>
+                            <span class="tech-tag">Airflow</span>
+                            <span class="tech-tag">dbt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="p-20 text-center border-t border-white/5 font-mono text-[10px] uppercase tracking-[1em] text-gray-700">
+        System_End // Farhan Qois &copy; 2077
+    </footer>
+
+    <script>
+        const canvas = document.getElementById("hero-canvas");
+        const context = canvas.getContext("2d");
+        const loader = document.getElementById("loader");
+        const progressFill = document.getElementById("progress-fill");
+        const loadingText = document.getElementById("loading-text");
+
+        const frameCount = 191;
+        const images = [];
+        const state = { frame: 0 };
+        let isInitialRendered = false;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Hanya render ulang jika sistem sudah siap
+            if (isInitialRendered) {
+                render();
+            }
+        }
+
+        const getImageUrl = (index) => 
+            `https://agjhwxnpjuivmsuetlgv.supabase.co/storage/v1/object/public/farhanqois's%20Org/frame_${index.toString().padStart(3, '0')}_delay-0.042s.webp`;
+
+        let loadedFrames = 0;
+        function preload() {
+            for (let i = 0; i < frameCount; i++) {
+                const img = new Image();
+                img.src = getImageUrl(i);
+                img.onload = () => {
+                    loadedFrames++;
+                    const percent = Math.floor((loadedFrames / frameCount) * 100);
+                    progressFill.style.width = percent + "%";
+                    loadingText.innerText = `Awaiting Data Stream: ${percent}%`;
+                    
+                    if (loadedFrames === frameCount) {
+                        onComplete();
+                    }
+                };
+                img.onerror = () => {
+                    loadedFrames++;
+                    if (loadedFrames === frameCount) onComplete();
+                };
+                images.push(img);
+            }
+        }
+
+        function onComplete() {
+            gsap.to(loader, {
+                opacity: 0,
+                duration: 0.8,
+                onComplete: () => {
+                    loader.style.display = "none";
+                    isInitialRendered = true;
+                    initAnimations();
+                }
+            });
+        }
+
+        function render() {
+            const img = images[state.frame];
+            
+            // VALIDASI: Pastikan gambar ada, sudah termuat sempurna, dan tidak rusak
+            if (!img || !img.complete || img.naturalWidth === 0) {
+                return;
+            }
+            
+            const canvasRatio = canvas.width / canvas.height;
+            const imgRatio = img.width / img.height;
+            
+            let drawW, drawH, drawX, drawY;
+
+            if (canvasRatio > imgRatio) {
+                drawW = canvas.width;
+                drawH = canvas.width / imgRatio;
+                drawX = 0;
+                drawY = (canvas.height - drawH) / 2;
+            } else {
+                drawH = canvas.height;
+                drawW = canvas.height * imgRatio;
+                drawX = (canvas.width - drawW) / 2;
+                drawY = 0;
+            }
+
+            try {
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(img, drawX, drawY, drawW, drawH);
+            } catch (e) {
+                console.warn("Render frame skipped due to image state:", e);
+            }
+        }
+
+        function initAnimations() {
+            gsap.registerPlugin(ScrollTrigger);
+
+            gsap.to(state, {
+                frame: frameCount - 1,
+                snap: "frame",
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "#hero",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0.2
+                },
+                onUpdate: render
+            });
+
+            gsap.utils.toArray("section").forEach((section, i) => {
+                if (i === 0) return;
+                gsap.from(section, {
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top 80%"
+                    },
+                    opacity: 0,
+                    y: 50,
+                    duration: 1,
+                    ease: "power2.out"
+                });
+            });
+
+            render(); // Initial call
+        }
+
+        window.addEventListener("resize", resize);
+        resize(); // Inisialisasi ukuran canvas
+        preload();
+    </script>
+</body>
+</html>
